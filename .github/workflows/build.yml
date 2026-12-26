@@ -1,4 +1,4 @@
-﻿name: Build Aseprite
+name: Build Aseprite
 on:
   workflow_dispatch:
 
@@ -47,9 +47,12 @@ jobs:
       - name: Download & Extract Skia
         shell: powershell
         run: |
-          Invoke-WebRequest -Uri "https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Windows-Release-x64.zip" -OutFile "skia.zip" -UseBasicParsing
+          Invoke-WebRequest -Uri "https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip" -OutFile "skia.zip" -UseBasicParsing
           mkdir skia -Force
           Expand-Archive -Force "skia.zip" "skia"
+          if (-not (Test-Path "skia\third_party\externals\icu\flutter\icudtl.dat")) {
+              throw "The downloaded Skia package is missing icudtl.dat"
+          }
           Write-Host "Skia extracted successfully"
 
       - name: Initialize MSVC Environment
@@ -69,6 +72,8 @@ jobs:
             -DSKIA_DIR="$abs_skia" `
             -DSKIA_LIBRARY_DIR="$abs_skia\out\Release-x64" `
             -DSKIA_LIBRARY="$abs_skia\out\Release-x64\skia.lib" `
+            -DENABLE_OPENSSL=OFF `
+            -DENABLE_SCRIPTING=OFF `
             -DENABLE_UPDATER=OFF `
             -DENABLE_TESTS=OFF `
             "$abs_src"
@@ -80,20 +85,7 @@ jobs:
           $cpuCount = (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
           $jobs = [math]::Min($cpuCount * 2, 8)
           Write-Host "Using $jobs parallel compilation jobs"
-          ninja -j $jobs
-
-      - name: Collect Dependencies (DLLs)
-        shell: powershell
-        run: |
-          $binDir = "$env:GITHUB_WORKSPACE\build\bin"
-          $sslDir = "C:\Program Files\OpenSSL\bin"
-          if (Test-Path "$sslDir\libcrypto-3-x64.dll") {
-              Copy-Item "$sslDir\libcrypto-3-x64.dll" -Destination $binDir -Force
-              Copy-Item "$sslDir\libssl-3-x64.dll" -Destination $binDir -Force
-              echo "[+] DLLs copied to $binDir"
-          } else {
-              echo "[!] OpenSSL DLLs not found - skipping"
-          }
+          ninja -j $jobs aseprite
 
       - name: Package Installer (Inno Setup)
         shell: powershell
