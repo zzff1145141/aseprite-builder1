@@ -32,8 +32,8 @@ jobs:
 
       - name: Download Skia (Linux)
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Linux-Release-x64-libstdc++.zip
-          unzip Skia-Linux-Release-x64-libstdc++.zip -d skia
+          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
+          unzip Skia-Linux-Release-x64.zip -d skia
 
       - name: Configure Build
         run: |
@@ -46,6 +46,7 @@ jobs:
             -DCMAKE_CXX_FLAGS=-stdlib=libstdc++ \
             -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libstdc++ \
             -DLAF_BACKEND=skia \
+            -DENABLE_OPENSSL=OFF \
             -DSKIA_DIR=$GITHUB_WORKSPACE/skia \
             -DSKIA_LIBRARY_DIR=$GITHUB_WORKSPACE/skia/out/Release-x64 \
             -DENABLE_UPDATER=OFF \
