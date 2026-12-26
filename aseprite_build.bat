@@ -108,7 +108,7 @@ echo [+] Aseprite source extracted
 :: Download Skia
 if not exist "%SKIA_ZIP%" (
     echo Downloading Skia library...
-    powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Windows-Release-x64.zip' -OutFile '%SKIA_ZIP%' -UseBasicParsing" || (
+    powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip' -OutFile '%SKIA_ZIP%' -UseBasicParsing" || (
         echo [!] WARNING: Failed to download Skia
     )
 )
