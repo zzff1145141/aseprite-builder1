@@ -42,7 +42,7 @@ echo ""
 # Detect OS
 if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     OS_TYPE="Linux"
-    SKIA_RELEASE="Skia-Linux-Release-x64-libstdc++.zip"
+    SKIA_RELEASE="Skia-Linux-Release-x64.zip"
     SKIA_ARCH="x64"
 elif [[ "$OSTYPE" == "darwin"* ]]; then
     OS_TYPE="macOS"
@@ -188,7 +188,7 @@ log_info "Aseprite source downloaded"
 # Download Skia
 log_info "Downloading Skia library for $OS_TYPE ($SKIA_ARCH)..."
 cd "${ROOT_DIR}"
-SKIA_URL="https://github.com/aseprite/skia/releases/download/m102-861e4743af/${SKIA_RELEASE}"
+SKIA_URL="https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/${SKIA_RELEASE}"
 
 if command -v wget &> /dev/null; then
     wget -q --show-progress "${SKIA_URL}" -O skia.zip
@@ -219,13 +219,18 @@ CMAKE_ARGS=(
     -DLAF_BACKEND=skia
     -DSKIA_DIR="${SKIA_DIR}"
     -DSKIA_LIBRARY_DIR="${SKIA_DIR}/out/Release-${SKIA_ARCH}"
+    -DENABLE_OPENSSL=OFF
     -DENABLE_UPDATER=OFF
     -DENABLE_TESTS=OFF
 )
 
 # macOS specific flags
 if [[ "$OS_TYPE" == "macOS" ]]; then
-    CMAKE_ARGS+=(-DCMAKE_OSX_DEPLOYMENT_TARGET=10.9)
+    if [[ "$SKIA_ARCH" == "arm64" ]]; then
+        CMAKE_ARGS+=(-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0)
+    else
+        CMAKE_ARGS+=(-DCMAKE_OSX_DEPLOYMENT_TARGET=10.14)
+    fi
 fi
 
 # Linux specific flags
